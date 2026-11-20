@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//discord-calendar-bot//sample//EN
+BEGIN:VEVENT
+UID:sample-weekly-call@example.com
+DTSTAMP:20260101T000000Z
+DTSTART:20260105T143000Z
+DTEND:20260105T153000Z
+RRULE:FREQ=WEEKLY;BYDAY=MO
+SUMMARY:Weekly Community Call
+LOCATION:https://zoom.us/j/0000000000
+DESCRIPTION:Replace this file with the .ics exported from your own Zoom meeting.
+END:VEVENT
+END:VCALENDAR

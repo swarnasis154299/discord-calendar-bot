@@ -1,0 +1,11 @@
+services:
+  calendar-bot:
+    build: .
+    container_name: discord-calendar-bot
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./zoom-event.ics:/app/zoom-event.ics:ro
+      - ./data:/app/data
