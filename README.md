@@ -1,8 +1,9 @@
-﻿# Discord Zoom Calendar Bot (Python)
+# Discord Zoom Calendar Bot (Python)
 
 A Discord bot that reads one fixed Zoom `.ics` file and lets members:
 - Add it to Google Calendar using Google OAuth.
 - Add it to Outlook using Microsoft OAuth.
+- Subscribe to it in Apple Calendar, Yahoo or any app that accepts a calendar link. No sign-in needed.
 
 ## Important behavior
 
@@ -17,8 +18,8 @@ A Discord bot that reads one fixed Zoom `.ics` file and lets members:
 - Python 3.11+
 - A Discord application and bot token
 - A public HTTPS domain for OAuth callbacks in production
-- Google Cloud OAuth web client
-- Microsoft Entra app registration
+- Google Cloud OAuth web client, if you want Google Calendar
+- Microsoft Entra app registration, if you want Outlook
 
 ## 2. Install
 
@@ -30,10 +31,10 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env   # Windows Command Prompt: copy .env.example .env
 ```
 
-Put your real Zoom file at `zoom-event.ics` (or start from `examples/sample-event.ics`). It is git-ignored so your meeting link and passcode stay private. Copy `.env.example` to `.env` and fill in credentials.
+Put your real Zoom file at `zoom-event.ics` (or start from `examples/sample-event.ics`). It is git-ignored so your meeting link and passcode stay private. Then fill in your credentials in `.env`. Set `PUBLIC_BASE_URL` to your own domain, because the sign-in and subscribe links are built from it.
 
 ## 3. Discord setup
 
@@ -69,6 +70,10 @@ The initial scope is `calendar.events`. Public production use may require Google
 6. Grant consent as required by your tenant.
 7. Put the app ID, secret and tenant setting in `.env`.
 
+## 6. Apple and other calendars
+
+There is nothing to register. The bot serves the meeting at a private link that starts with `PUBLIC_BASE_URL`. Set `FEED_TOKEN` in `.env` to a long random string and keep it. If you leave it empty, the bot makes one and stores it in its database, and people's subscriptions stop working if that database is deleted.
+
 ## 7. Run locally
 
 For OAuth testing, use a public HTTPS tunnel (for example, Cloudflare Tunnel) and set the exact public callback URLs in both provider consoles and `.env`.
@@ -81,6 +86,8 @@ The bot and OAuth callback server run together. Health check: `https://YOUR_DOMA
 
 ## 8. Run with Docker
 
+Put `zoom-event.ics` in this folder first. Docker creates an empty folder with that name if the file is missing. The compose file publishes port 8000, so leave `PORT=8000` or change both.
+
 ```bash
 cp .env.example .env
 # Edit .env and add your real ICS file
@@ -92,8 +99,8 @@ docker compose logs -f
 
 1. Start the bot and OAuth server.
 2. As an admin, run `/calendar-panel` in a channel, then use the panel's dropdown.
-3. Choose Google or Outlook and complete authorization.
-4. The meeting is added automatically and you are sent back to Discord.
+3. Choose Google or Outlook and complete authorization. The meeting is added automatically and you are sent back to Discord.
+4. Choose **Apple Calendar / Other** and check that the subscribe page opens.
 
 ## Production hardening checklist
 
@@ -104,15 +111,20 @@ Before inviting the public:
 - Add a privacy policy and retention policy.
 - Add structured logs and monitoring.
 - Review Google OAuth verification and Microsoft publisher/tenant requirements.
-- Add robust timezone mapping for Microsoft Graph. This starter maps UTC and India Standard Time; other timezones fall back to UTC.
+- Check your timezone for repeating meetings in Outlook. The bot knows the Windows names of the most common timezones (`_IANA_TO_WINDOWS` in `app/calendar_services.py`) and sends any other name to Microsoft as it is.
 - Test the actual Zoom ICS file, especially recurring meetings, updates and cancellations.
 
 ## Known limitations of this starter
 
 - It reads one fixed ICS file and uses its first VEVENT.
-- All-day events and complex recurrence expansion are not implemented.
+- All-day events are not supported.
+- Outlook gets daily, weekly and simple monthly repeats. For other repeat patterns, only the next meeting is added.
 - Calendar event creation is idempotent for successful deliveries recorded by the bot, but provider-side duplicate reconciliation after a network timeout should be added before high-volume production use.
 - Google/Microsoft connections are associated with the Discord user ID.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set it up, test a change and send a pull request.
 
 ## License
 
